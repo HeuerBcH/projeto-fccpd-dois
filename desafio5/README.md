@@ -4,32 +4,6 @@
 
 Este desafio implementa uma arquitetura de microsserviços com um **API Gateway** que centraliza o acesso a dois microsserviços: **Users Service** (fornece dados de usuários) e **Orders Service** (fornece dados de pedidos). O Gateway expõe endpoints unificados (`/users` e `/orders`) e orquestra as chamadas aos microsserviços, funcionando como ponto único de entrada para a aplicação.
 
-## Arquitetura
-
-```
-                    ┌─────────────────┐
-                    │   Cliente/User  │
-                    └────────┬────────┘
-                             │
-                             │ HTTP
-                             ▼
-                    ┌─────────────────┐
-                    │   API Gateway   │
-                    │   Porta 8080    │
-                    │  (Ponto Único)  │
-                    └────────┬────────┘
-                             │
-                    ┌────────┴────────┐
-                    │                 │
-                    ▼                 ▼
-         ┌─────────────────┐ ┌─────────────────┐
-         │  Users Service  │ │ Orders Service  │
-         │   Porta 3001    │ │   Porta 3002    │
-         └─────────────────┘ └─────────────────┘
-
-         Todos conectados na rede: desafio5-network
-```
-
 ## Decisões Técnicas
 
 - **API Gateway Pattern**: Padrão de arquitetura que centraliza o acesso aos microsserviços

@@ -1,0 +1,12 @@
+FROM postgres:15-alpine
+
+ENV POSTGRES_DB=desafio2db
+ENV POSTGRES_USER=root
+ENV POSTGRES_PASSWORD=root
+
+COPY init.sql /docker-entrypoint-initdb.d/
+
+VOLUME ["/var/lib/postgresql/data"]
+
+EXPOSE 5432
+

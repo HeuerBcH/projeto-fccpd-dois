@@ -1,0 +1,50 @@
+version: '3.8'
+
+services:
+  db:
+    build:
+      context: .
+      dockerfile: Dockerfile.db
+    container_name: desafio2-db
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_DB=desafio2db
+      - POSTGRES_USER=root
+      - POSTGRES_PASSWORD=root
+    networks:
+      - desafio2-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U root -d desafio2db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  reader:
+    build:
+      context: .
+      dockerfile: Dockerfile.reader
+    container_name: desafio2-reader
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - desafio2-network
+    environment:
+      - DB_HOST=db
+      - DB_NAME=desafio2db
+      - DB_USER=root
+      - DB_PASSWORD=root
+      - DB_PORT=5432
+
+volumes:
+  db_data:
+    name: desafio2-db-data
+
+networks:
+  desafio2-network:
+    driver: bridge
+    name: desafio2-network
+
