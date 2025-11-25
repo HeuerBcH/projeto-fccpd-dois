@@ -226,34 +226,6 @@ Todos os desafios incluem:
 - Comandos para verificar funcionamento
 - Demonstrações de persistência e comunicação
 
-## 🎓 Conceitos Aprendidos
-
-Através dos desafios, você aprenderá:
-
-### Docker
-- Criação de imagens Docker
-- Networks e comunicação entre containers
-- Volumes e persistência de dados
-- Healthchecks
-
-### Docker Compose
-- Orquestração de múltiplos serviços
-- Dependências entre serviços
-- Variáveis de ambiente
-- Rede interna entre serviços
-
-### Microsserviços
-- Arquitetura de microsserviços
-- Comunicação HTTP/REST
-- Desacoplamento de serviços
-- API Gateway pattern
-
-### Boas Práticas
-- Estrutura de projetos
-- Documentação clara
-- Código organizado
-- Tratamento de erros
-
 ## 🔍 Estrutura de Cada Desafio
 
 Cada pasta de desafio segue uma estrutura organizada:
@@ -267,44 +239,6 @@ desafioX/
 ├── *.sh / *.sql       # Scripts auxiliares (quando necessário)
 └── README.md          # Documentação completa
 ```
-
-## 🐛 Solução de Problemas
-
-### Porta já em uso
-Se encontrar erro de porta já em uso, você pode:
-- Parar containers conflitantes: `docker-compose down`
-- Alterar a porta no `docker-compose.yml`
-
-### Containers não iniciam
-- Verifique logs: `docker-compose logs`
-- Verifique se Docker está rodando
-- Limpe containers antigos: `docker system prune`
-
-### Problemas de rede
-- Verifique redes: `docker network ls`
-- Remova redes antigas: `docker network prune`
-
-## 📚 Referências
-
-- [Documentação Docker](https://docs.docker.com/)
-- [Docker Compose Documentation](https://docs.docker.com/compose/)
-- [Flask Documentation](https://flask.palletsprojects.com/)
-- [PostgreSQL Documentation](https://www.postgresql.org/docs/)
-- [Redis Documentation](https://redis.io/documentation)
-
-## 👤 Autor
-
-Desenvolvido como projeto acadêmico para demonstração de conhecimentos em Docker, Docker Compose e Arquitetura de Microsserviços.
-
-## 📄 Licença
-
-Este projeto é desenvolvido para fins educacionais.
-
-## 🙏 Agradecimentos
-
-- Professor pela proposta dos desafios
-- Comunidade Docker pela excelente documentação
-- Desenvolvedores das tecnologias utilizadas
 
 ---
 
