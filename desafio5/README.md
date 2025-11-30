@@ -1,211 +1,182 @@
-# Desafio 5 - Microsserviços com API Gateway
+# Desafio 5 - Gateway para Microsserviços
 
-## Descrição
+## Descrição da Solução
 
-Este desafio implementa uma arquitetura de microsserviços com um **API Gateway** que centraliza o acesso a dois microsserviços: **Users Service** (fornece dados de usuários) e **Orders Service** (fornece dados de pedidos). O Gateway expõe endpoints unificados (`/users` e `/orders`) e orquestra as chamadas aos microsserviços, funcionando como ponto único de entrada para a aplicação.
+Arquitetura distribuída implementando padrão API Gateway como ponto centralizado de acesso. O sistema integra dois microsserviços independentes: um gerenciando cadastro de usuários e outro controlando pedidos. O Gateway unifica a interface externa, roteando requisições e orquestrando chamadas múltiplas quando necessário.
 
-## Decisões Técnicas
+## Arquitetura e Decisões de Design
 
-- **API Gateway Pattern**: Padrão de arquitetura que centraliza o acesso aos microsserviços
-- **Flask**: Framework web leve para todos os serviços
-- **Orquestração**: Gateway combina dados de múltiplos serviços quando necessário
-- **Healthchecks**: Garantem que serviços estejam prontos antes do gateway iniciar
-- **Isolamento**: Cada serviço em container separado com seu próprio Dockerfile
-- **Roteamento Inteligente**: Gateway roteia requisições para o serviço correto
+### Padrão Gateway
+Centralização do acesso externo através de um único ponto de entrada, abstraindo a complexidade interna da arquitetura.
 
-## Componentes
+### Tecnologia Unificada
+Flask utilizado em todos os componentes para consistência e simplicidade de manutenção.
 
-### API Gateway
+### Orquestração de Requisições
+Gateway capaz de combinar dados de múltiplos serviços em uma única resposta quando necessário.
 
-**Responsabilidade**: Ponto único de entrada, roteamento e orquestração.
+### Controle de Dependências
+Healthchecks asseguram que microsserviços estejam operacionais antes do Gateway aceitar tráfego.
 
-**Endpoints expostos**:
-- `GET /`: Informações da API Gateway
-- `GET /users`: Lista todos os usuários (roteia para Users Service)
-- `GET /users/<id>`: Busca usuário por ID (roteia para Users Service)
-- `GET /orders`: Lista todos os pedidos (roteia para Orders Service)
-- `GET /orders/<id>`: Busca pedido por ID (roteia para Orders Service)
-- `GET /users/<id>/orders`: **Orquestração** - Combina dados de usuário e pedidos
-- `GET /health`: Health check de todos os serviços
+### Isolamento de Serviços
+Cada componente em container dedicado com configuração e dependências isoladas.
 
-**Funcionalidades**:
-- Roteamento transparente de requisições
-- Orquestração (combina dados de múltiplos serviços)
-- Tratamento de erros centralizado
-- Health check agregado
+## Componentes da Arquitetura
 
-### Users Service
+### Gateway (Porta 8080)
 
-**Responsabilidade**: Gerenciar dados de usuários.
+**Finalidade**: Interface única para clientes externos, coordenando acesso aos serviços internos.
 
-**Endpoints internos**:
-- `GET /users`: Lista todos os usuários
-- `GET /users/<id>`: Busca usuário por ID
-- `GET /health`: Health check
+**Rotas públicas**:
+- `/` - Informações do sistema
+- `/users` - Acesso ao cadastro (proxy)
+- `/users/<id>` - Consulta individual (proxy)
+- `/orders` - Acesso a pedidos (proxy)
+- `/orders/<id>` - Consulta de pedido (proxy)
+- `/users/<id>/orders` - Dados combinados (orquestração)
+- `/health` - Status agregado do sistema
 
-**Dados retornados**:
+**Capacidades**:
+- Roteamento transparente entre serviços
+- Agregação de dados de múltiplas fontes
+- Gestão centralizada de erros
+- Monitoramento unificado de saúde
+
+### Serviço de Usuários (Porta 3001 - Interna)
+
+**Finalidade**: Manter e disponibilizar informações cadastrais.
+
+**Interface**:
+- `/users` - Listagem completa
+- `/users/<id>` - Busca por identificador
+- `/health` - Verificação de status
+
+**Estrutura de dados**:
 ```json
 {
   "id": 1,
-  "nome": "Ana Silva",
-  "email": "ana.silva@email.com",
-  "telefone": "+55 11 98765-4321",
-  "endereco": "Rua das Flores, 123 - São Paulo, SP"
+  "nome": "Lucas Martins",
+  "email": "lucas.martins@loja.com.br",
+  "telefone": "+55 11 91234-5678",
+  "endereco": "Av. Paulista, 1500 - São Paulo, SP"
 }
 ```
 
-### Orders Service
+### Serviço de Pedidos (Porta 3002 - Interna)
 
-**Responsabilidade**: Gerenciar dados de pedidos.
+**Finalidade**: Controlar e fornecer dados de transações.
 
-**Endpoints internos**:
-- `GET /orders`: Lista todos os pedidos (aceita `?user_id=X` como filtro)
-- `GET /orders/<id>`: Busca pedido por ID
-- `GET /orders/user/<id>`: Pedidos de um usuário específico
-- `GET /health`: Health check
+**Interface**:
+- `/orders` - Listagem (suporta filtro `?user_id=X`)
+- `/orders/<id>` - Consulta por identificador
+- `/orders/user/<id>` - Pedidos de usuário específico
+- `/health` - Verificação de status
 
-**Dados retornados**:
+**Estrutura de dados**:
 ```json
 {
   "id": 1,
   "user_id": 1,
-  "produto": "Notebook Dell",
+  "produto": "Smartphone Samsung Galaxy",
   "quantidade": 1,
-  "valor_total": 3500.00,
+  "valor_total": 2800.00,
   "status": "entregue",
-  "data_pedido": "2024-01-10T10:00:00",
-  "data_entrega": "2024-01-15T14:30:00"
+  "data_pedido": "2024-01-08T14:20:00",
+  "data_entrega": "2024-01-14T10:15:00"
 }
 ```
 
-## Estrutura de Arquivos
+## Organização do Projeto
 
 ```
 desafio5/
-├── gateway/
-│   ├── Dockerfile
-│   ├── requirements.txt
-│   └── app.py
-├── users-service/
-│   ├── Dockerfile
-│   ├── requirements.txt
-│   └── app.py
-├── orders-service/
-│   ├── Dockerfile
-│   ├── requirements.txt
-│   └── app.py
-├── docker-compose.yml
-└── README.md
+├── gateway/                # Ponto de entrada
+│   ├── app.py              # Lógica de roteamento
+│   ├── requirements.txt    # Dependências
+│   └── Dockerfile          # Imagem
+├── users-service/          # Gerenciamento de usuários
+│   ├── app.py              # API de cadastro
+│   ├── requirements.txt    # Dependências
+│   └── Dockerfile          # Imagem
+├── orders-service/         # Gerenciamento de pedidos
+│   ├── app.py              # API de transações
+│   ├── requirements.txt    # Dependências
+│   └── Dockerfile          # Imagem
+├── docker-compose.yml      # Orquestração
+└── README.md               # Documentação
 ```
 
-## Fluxos de Comunicação
+## Padrões de Comunicação
 
-### Fluxo 1: Roteamento Simples (GET /users)
+### Proxy Simples
 ```
-Cliente → Gateway → Users Service → Gateway → Cliente
+Cliente → Gateway → Serviço Específico → Gateway → Cliente
+```
+Gateway atua como intermediário transparente.
+
+### Orquestração de Dados
+```
+Cliente → Gateway ─┬─ Users Service
+                   └─ Orders Service
+                   │
+                   ▼ (combina resultados)
+                Cliente
+```
+Gateway busca dados de múltiplas fontes e agrega em resposta única.
+
+### Exemplo de Orquestração (GET /users/1/orders)
+1. Gateway recebe requisição
+2. Busca dados do usuário no Users Service
+3. Busca pedidos do usuário no Orders Service
+4. Calcula total gasto
+5. Retorna resposta consolidada
+
+## Como Executar
+
+### 1. Inicializar Sistema
+
+```bash
+cd desafio5
+docker-compose up --build
 ```
 
-### Fluxo 2: Orquestração (GET /users/1/orders)
-```
-Cliente → Gateway → Users Service ───┐
-                      ┌───────────────┤
-                      │               │
-                      ▼               ▼
-                  Gateway ← Orders Service
-                      │
-                      ▼
-                   Cliente
-(Gateway combina dados de ambos os serviços)
-```
+### 2. Aguardar Prontidão
 
-### Fluxo 3: Roteamento com Filtro (GET /orders?user_id=1)
-```
-Cliente → Gateway → Orders Service → Gateway → Cliente
-                        (filtra)
+Sequência de inicialização:
+1. Users Service e Orders Service sobem
+2. Healthchecks validam disponibilidade
+3. Gateway inicia após confirmação
+4. Sistema pronto em ~15 segundos
+
+### 3. Testar via Gateway
+
+**Acessar cadastro de usuários:**
+```bash
+curl http://localhost:8080/users
+curl http://localhost:8080/users/1
 ```
 
-## Instruções de Execução
+**Consultar pedidos:**
+```bash
+curl http://localhost:8080/orders
+curl http://localhost:8080/orders/1
+```
 
-### Pré-requisitos
-- Docker instalado
-- Docker Compose instalado
+**Obter dados combinados (orquestração):**
+```bash
+curl http://localhost:8080/users/1/orders
+```
 
-### Passo a Passo
+**Verificar saúde do sistema:**
+```bash
+curl http://localhost:8080/health
+```
 
-1. **Navegue até a pasta do desafio:**
-   ```bash
-   cd desafio5
-   ```
+### 4. Encerrar
 
-2. **Execute todos os serviços:**
-   ```bash
-   docker-compose up --build
-   ```
-
-3. **Aguardar inicialização:**
-   - Users Service e Orders Service iniciam primeiro
-   - Healthchecks são executados
-   - Gateway aguarda ambos estarem prontos
-   - Inicialização completa leva cerca de 10-15 segundos
-
-4. **Testar o Gateway (ponto único de entrada):**
-
-   **Informações do Gateway:**
-   ```bash
-   curl http://localhost:8080
-   ```
-
-   **Listar usuários via Gateway:**
-   ```bash
-   curl http://localhost:8080/users
-   ```
-
-   **Buscar usuário específico:**
-   ```bash
-   curl http://localhost:8080/users/1
-   ```
-
-   **Listar pedidos via Gateway:**
-   ```bash
-   curl http://localhost:8080/orders
-   ```
-
-   **Buscar pedido específico:**
-   ```bash
-   curl http://localhost:8080/orders/1
-   ```
-
-   **Orquestração: Pedidos de um usuário (combinando dados):**
-   ```bash
-   curl http://localhost:8080/users/1/orders
-   ```
-
-   **Health check de todos os serviços:**
-   ```bash
-   curl http://localhost:8080/health
-   ```
-
-5. **Testar serviços diretamente (sem Gateway):**
-
-   **Users Service:**
-   ```bash
-   curl http://localhost:3001/users
-   ```
-
-   **Orders Service:**
-   ```bash
-   curl http://localhost:3002/orders
-   ```
-
-6. **Ver logs:**
-   ```bash
-   docker-compose logs -f gateway
-   ```
-
-7. **Parar todos os serviços:**
-   ```bash
-   docker-compose down
-   ```
+```bash
+docker-compose down
+```
 
 ## Exemplos de Respostas
 

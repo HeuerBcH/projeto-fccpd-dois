@@ -13,10 +13,12 @@ CREATE TABLE IF NOT EXISTS log_operacoes (
 );
 
 INSERT INTO usuarios (nome, email) VALUES
-    ('João Silva', 'joao@email.com'),
-    ('Maria Santos', 'maria@email.com'),
-    ('Pedro Oliveira', 'pedro@email.com');
+    ('Carlos Eduardo', 'carlos.eduardo@sistema.com'),
+    ('Amanda Rodrigues', 'amanda.rodrigues@sistema.com'),
+    ('Thiago Barbosa', 'thiago.barbosa@sistema.com'),
+    ('Beatriz Cunha', 'beatriz.cunha@sistema.com');
 
 INSERT INTO log_operacoes (operacao, detalhes) VALUES
-    ('INICIALIZACAO', 'Banco de dados inicializado com dados de exemplo');
+    ('INICIALIZACAO', 'Sistema iniciado - dados de teste carregados'),
+    ('CRIACAO_USUARIOS', 'Usuarios iniciais cadastrados no banco');
 

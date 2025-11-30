@@ -1,14 +1,11 @@
 # Como Rodar o Projeto
 
-Guia rápido para executar cada desafio do projeto.
-
-## 📝 Resumo Rápido
+## Resumo
 
 ```
 Para QUALQUER desafio:
 1. cd desafio[NÚMERO]
 2. docker-compose up --build
-3. Pronto! ✅
 ```
 
 **Exemplo:**
@@ -77,10 +74,8 @@ docker-compose up --build
 
 ### Testar persistência:
 ```bash
-# Parar containers
 docker-compose down
 
-# Recriar containers
 docker-compose up
 
 ```
@@ -113,18 +108,14 @@ docker-compose up --build
 
 ### Testar a API:
 ```bash
-# Listar produtos
 curl http://localhost:5000/produtos
 
-# Buscar produto específico
 curl http://localhost:5000/produtos/1
 
-# Criar novo produto
 curl -X POST http://localhost:5000/produtos \
   -H "Content-Type: application/json" \
   -d '{"nome": "Monitor", "preco": 800.00, "estoque": 15}'
 
-# Health check
 curl http://localhost:5000/health
 ```
 
@@ -150,13 +141,10 @@ docker-compose up --build
 
 ### Testar:
 ```bash
-# Testar Users Service diretamente
 curl http://localhost:8001/users
 
-# Testar Analytics Service (consome Users)
 curl http://localhost:8002/analytics
 
-# Análise de usuário específico
 curl http://localhost:8002/analytics/1
 ```
 
@@ -183,16 +171,12 @@ docker-compose up --build
 
 ### Testar via Gateway:
 ```bash
-# Listar usuários
 curl http://localhost:8080/users
 
-# Listar pedidos
 curl http://localhost:8080/orders
 
-# Pedidos de um usuário
 curl http://localhost:8080/users/1/orders
 
-# Health check
 curl http://localhost:8080/health
 ```
 
@@ -208,54 +192,15 @@ docker-compose down
 Se quiser testar todos de uma vez, abra 5 terminais:
 
 ```bash
-# Terminal 1
 cd desafio1 && docker-compose up
 
-# Terminal 2
 cd desafio2 && docker-compose up
 
-# Terminal 3
 cd desafio3 && docker-compose up
 
-# Terminal 4
 cd desafio4 && docker-compose up
 
-# Terminal 5
 cd desafio5 && docker-compose up
-```
-
----
-
-## Comandos Úteis
-
-### Ver logs de um serviço específico:
-```bash
-docker-compose logs -f nome-do-servico
-```
-
-### Ver status dos containers:
-```bash
-docker-compose ps
-```
-
-### Executar em background:
-```bash
-docker-compose up -d
-```
-
-### Parar serviços em background:
-```bash
-docker-compose down
-```
-
-### Reconstruir imagens:
-```bash
-docker-compose up --build
-```
-
-### Limpar tudo (containers, volumes, imagens):
-```bash
-docker-compose down -v --rmi all
 ```
 
 ---
@@ -290,27 +235,4 @@ sudo docker-compose up --build
 ```bash
 docker system prune -a
 ```
-
----
-
-## Ordem Recomendada de Testes
-
-1. **Desafio 1** - Mais simples, testa comunicação básica
-2. **Desafio 2** - Testa persistência
-3. **Desafio 3** - Testa orquestração de múltiplos serviços
-4. **Desafio 4** - Testa microsserviços independentes
-5. **Desafio 5** - Testa API Gateway (mais complexo)
-
----
-
-## Dicas
-
-- Sempre use `--build` na primeira execução
-- Leia os logs para entender o que está acontecendo
-- Teste os endpoints conforme descrito acima
-- Os desafios são independentes, podem ser executados em qualquer ordem
-
----
-
-Para mais detalhes, consulte o README.md de cada desafio!
 

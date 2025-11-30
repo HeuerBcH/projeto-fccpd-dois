@@ -3,20 +3,20 @@ import os
 import time
 from datetime import datetime
 
-DB_HOST = os.environ.get('DB_HOST', 'db')
-DB_NAME = os.environ.get('DB_NAME', 'desafio2db')
-DB_USER = os.environ.get('DB_USER', 'root')
-DB_PASSWORD = os.environ.get('DB_PASSWORD', 'root')
-DB_PORT = os.environ.get('DB_PORT', '5432')
+HOST_BANCO = os.environ.get('DB_HOST', 'db')
+NOME_BANCO = os.environ.get('DB_NAME', 'desafio2db')
+USUARIO_BANCO = os.environ.get('DB_USER', 'root')
+SENHA_BANCO = os.environ.get('DB_PASSWORD', 'root')
+PORTA_BANCO = os.environ.get('DB_PORT', '5432')
 
-def conectar_banco():
+def conectar_ao_banco():
     try:
         conn = psycopg2.connect(
-            host=DB_HOST,
-            database=DB_NAME,
-            user=DB_USER,
-            password=DB_PASSWORD,
-            port=DB_PORT
+            host=HOST_BANCO,
+            database=NOME_BANCO,
+            user=USUARIO_BANCO,
+            password=SENHA_BANCO,
+            port=PORTA_BANCO
         )
         return conn
     except psycopg2.Error as e:
@@ -24,7 +24,7 @@ def conectar_banco():
         return None
 
 def ler_usuarios():
-    conn = conectar_banco()
+    conn = conectar_ao_banco()
     if conn is None:
         return
     
@@ -53,7 +53,7 @@ def ler_usuarios():
             conn.close()
 
 def ler_logs():
-    conn = conectar_banco()
+    conn = conectar_ao_banco()
     if conn is None:
         return
     
@@ -78,7 +78,7 @@ if __name__ == '__main__':
     time.sleep(2)
     
     for i in range(10):
-        conn = conectar_banco()
+        conn = conectar_ao_banco()
         if conn:
             conn.close()
             print("Conexão estabelecida!\n")

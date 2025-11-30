@@ -7,57 +7,57 @@ PEDIDOS = [
     {
         "id": 1,
         "user_id": 1,
-        "produto": "Notebook Dell",
+        "produto": "Smartphone Samsung Galaxy",
         "quantidade": 1,
-        "valor_total": 3500.00,
+        "valor_total": 2800.00,
         "status": "entregue",
-        "data_pedido": "2024-01-10T10:00:00",
-        "data_entrega": "2024-01-15T14:30:00"
+        "data_pedido": "2024-01-08T14:20:00",
+        "data_entrega": "2024-01-14T10:15:00"
     },
     {
         "id": 2,
         "user_id": 1,
-        "produto": "Mouse Logitech",
-        "quantidade": 2,
-        "valor_total": 150.00,
+        "produto": "Fone Bluetooth JBL",
+        "quantidade": 1,
+        "valor_total": 320.00,
         "status": "em_transito",
-        "data_pedido": "2024-01-20T09:15:00",
+        "data_pedido": "2024-01-22T11:30:00",
         "data_entrega": None
     },
     {
         "id": 3,
         "user_id": 2,
-        "produto": "Teclado Mecânico",
+        "produto": "Tablet iPad Air",
         "quantidade": 1,
-        "valor_total": 450.00,
-        "status": "pendente",
-        "data_pedido": "2024-01-25T16:45:00",
+        "valor_total": 4200.00,
+        "status": "processando",
+        "data_pedido": "2024-01-26T09:45:00",
         "data_entrega": None
     },
     {
         "id": 4,
         "user_id": 3,
-        "produto": "Monitor 27 polegadas",
+        "produto": "Smart TV 50 polegadas",
         "quantidade": 1,
-        "valor_total": 1200.00,
+        "valor_total": 2100.00,
         "status": "entregue",
-        "data_pedido": "2024-01-05T11:20:00",
-        "data_entrega": "2024-01-12T10:00:00"
+        "data_pedido": "2024-01-03T15:00:00",
+        "data_entrega": "2024-01-10T13:45:00"
     },
     {
         "id": 5,
         "user_id": 2,
-        "produto": "Webcam HD",
+        "produto": "Câmera GoPro Hero",
         "quantidade": 1,
-        "valor_total": 280.00,
+        "valor_total": 1850.00,
         "status": "entregue",
-        "data_pedido": "2024-01-18T13:30:00",
-        "data_entrega": "2024-01-22T15:00:00"
+        "data_pedido": "2024-01-16T10:20:00",
+        "data_entrega": "2024-01-21T16:00:00"
     }
 ]
 
 @app.route('/')
-def home():
+def inicio():
     return jsonify({
         'service': 'Orders Service',
         'version': '1.0.0',
@@ -110,7 +110,7 @@ def pedidos_por_usuario(user_id):
     })
 
 @app.route('/health', methods=['GET'])
-def health():
+def verificar_saude():
     return jsonify({
         'status': 'healthy',
         'service': 'orders-service',

@@ -7,34 +7,34 @@ from datetime import datetime
 
 app = Flask(__name__)
 
-DB_HOST = os.environ.get('DB_HOST', 'db')
-DB_NAME = os.environ.get('DB_NAME', 'desafio3db')
-DB_USER = os.environ.get('DB_USER', 'admin')
-DB_PASSWORD = os.environ.get('DB_PASSWORD', 'senha123')
-DB_PORT = os.environ.get('DB_PORT', '5432')
+HOST_POSTGRES = os.environ.get('DB_HOST', 'db')
+NOME_DATABASE = os.environ.get('DB_NAME', 'desafio3db')
+USUARIO_DB = os.environ.get('DB_USER', 'admin')
+SENHA_DB = os.environ.get('DB_PASSWORD', 'senha123')
+PORTA_POSTGRES = os.environ.get('DB_PORT', '5432')
 
-REDIS_HOST = os.environ.get('REDIS_HOST', 'cache')
-REDIS_PORT = int(os.environ.get('REDIS_PORT', '6379'))
-REDIS_TTL = int(os.environ.get('REDIS_TTL', '60'))
+ENDERECO_REDIS = os.environ.get('REDIS_HOST', 'cache')
+PORTA_REDIS = int(os.environ.get('REDIS_PORT', '6379'))
+TEMPO_CACHE = int(os.environ.get('REDIS_TTL', '60'))
 
-redis_client = redis.Redis(host=REDIS_HOST, port=REDIS_PORT, decode_responses=True)
+redis_client = redis.Redis(host=ENDERECO_REDIS, port=PORTA_REDIS, decode_responses=True)
 
-def get_db_connection():
+def obter_conexao_bd():
     try:
         conn = psycopg2.connect(
-            host=DB_HOST,
-            database=DB_NAME,
-            user=DB_USER,
-            password=DB_PASSWORD,
-            port=DB_PORT
+            host=HOST_POSTGRES,
+            database=NOME_DATABASE,
+            user=USUARIO_DB,
+            password=SENHA_DB,
+            port=PORTA_POSTGRES
         )
         return conn
     except Exception as e:
         print(f"Erro ao conectar ao banco: {e}")
         return None
 
-def init_db():
-    conn = get_db_connection()
+def inicializar_bd():
+    conn = obter_conexao_bd()
     if conn:
         try:
             cursor = conn.cursor()
@@ -53,9 +53,10 @@ def init_db():
             if cursor.fetchone()[0] == 0:
                 cursor.execute("""
                     INSERT INTO produtos (nome, preco, estoque) VALUES
-                    ('Notebook', 2500.00, 10),
-                    ('Mouse', 50.00, 50),
-                    ('Teclado', 150.00, 30)
+                    ('Headset Gamer', 450.00, 25),
+                    ('Webcam Full HD', 380.00, 18),
+                    ('Mousepad RGB', 95.00, 42),
+                    ('Cadeira Gamer', 1200.00, 8)
                 """)
                 conn.commit()
             
@@ -66,15 +67,17 @@ def init_db():
             print(f"Erro ao inicializar banco: {e}")
 
 @app.route('/')
-def home():
+def inicio():
     return jsonify({
-        'message': 'API de Produtos - Desafio 3',
-        'status': 'online',
-        'timestamp': datetime.now().isoformat(),
-        'endpoints': {
-            '/produtos': 'GET - Lista todos os produtos',
-            '/produtos/<id>': 'GET - Busca produto por ID',
-            '/produtos': 'POST - Cria novo produto'
+        'nome_api': 'Sistema de Gerenciamento de Produtos',
+        'versao': '2.1.0',
+        'status_servico': 'ativo',
+        'horario_consulta': datetime.now().isoformat(),
+        'rotas_disponiveis': {
+            '/produtos': 'GET - Retorna catalogo completo',
+            '/produtos/<id>': 'GET - Consulta produto especifico',
+            '/produtos': 'POST - Adiciona novo item ao catalogo',
+            '/health': 'GET - Verifica status dos servicos'
         }
     })
 
@@ -85,15 +88,15 @@ def listar_produtos():
     try:
         cached = redis_client.get(cache_key)
         if cached:
-            print("✓ Dados retornados do cache Redis")
+            print("[CACHE] Dados recuperados do Redis - resposta otimizada")
             return jsonify({
-                'source': 'cache',
-                'data': json.loads(cached)
+                'origem_dados': 'cache_redis',
+                'dados': json.loads(cached)
             })
     except Exception as e:
-        print(f"Erro ao acessar cache: {e}")
+        print(f"[AVISO] Falha ao acessar cache Redis: {e}")
     
-    conn = get_db_connection()
+    conn = obter_conexao_bd()
     if not conn:
         return jsonify({'error': 'Erro ao conectar ao banco de dados'}), 500
     
@@ -114,17 +117,17 @@ def listar_produtos():
         ]
         
         try:
-            redis_client.setex(cache_key, REDIS_TTL, json.dumps(resultado))
-            print("✓ Dados armazenados no cache Redis")
+            redis_client.setex(cache_key, TEMPO_CACHE, json.dumps(resultado))
+            print("[CACHE] Dados salvos no Redis para consultas futuras")
         except Exception as e:
-            print(f"Erro ao armazenar no cache: {e}")
+            print(f"[ERRO] Impossivel salvar no cache: {e}")
         
         cursor.close()
         conn.close()
         
         return jsonify({
-            'source': 'database',
-            'data': resultado
+            'origem_dados': 'banco_postgresql',
+            'dados': resultado
         })
     except Exception as e:
         conn.close()
@@ -145,7 +148,7 @@ def buscar_produto(produto_id):
     except Exception as e:
         print(f"Erro ao acessar cache: {e}")
     
-    conn = get_db_connection()
+    conn = obter_conexao_bd()
     if not conn:
         return jsonify({'error': 'Erro ao conectar ao banco de dados'}), 500
     
@@ -168,7 +171,7 @@ def buscar_produto(produto_id):
         }
         
         try:
-            redis_client.setex(cache_key, REDIS_TTL, json.dumps(resultado))
+            redis_client.setex(cache_key, TEMPO_CACHE, json.dumps(resultado))
             print(f"✓ Produto {produto_id} armazenado no cache Redis")
         except Exception as e:
             print(f"Erro ao armazenar no cache: {e}")
@@ -191,7 +194,7 @@ def criar_produto():
     if not data or not data.get('nome') or not data.get('preco'):
         return jsonify({'error': 'Nome e preço são obrigatórios'}), 400
     
-    conn = get_db_connection()
+    conn = obter_conexao_bd()
     if not conn:
         return jsonify({'error': 'Erro ao conectar ao banco de dados'}), 500
     
@@ -231,14 +234,14 @@ def criar_produto():
         return jsonify({'error': str(e)}), 500
 
 @app.route('/health')
-def health():
+def verificar_saude():
     status = {
         'web': 'ok',
         'database': 'unknown',
         'cache': 'unknown'
     }
     
-    conn = get_db_connection()
+    conn = obter_conexao_bd()
     if conn:
         status['database'] = 'ok'
         conn.close()
@@ -258,7 +261,7 @@ if __name__ == '__main__':
     import time
     time.sleep(5)
     
-    init_db()
+    inicializar_bd()
     print("Servidor iniciando na porta 5000...")
     app.run(host='0.0.0.0', port=5000, debug=True)
 

@@ -1,148 +1,135 @@
-# Desafio 4 - Microsserviços Independentes
+# Desafio 4 - Arquitetura de Microsserviços
 
-## Descrição
+## Descrição da Solução
 
-Este desafio implementa dois microsserviços independentes que se comunicam via HTTP. O **Users Service** fornece informações de usuários, enquanto o **Analytics Service** consome esses dados e adiciona análises e informações combinadas (como dias ativos, status do usuário, etc.). Cada microsserviço possui seu próprio Dockerfile e é isolado em containers separados.
+Criação de arquitetura baseada em microsserviços com dois componentes autônomos comunicando-se via protocolo HTTP. O primeiro serviço (Users) disponibiliza dados cadastrais, enquanto o segundo (Analytics) processa essas informações agregando métricas como tempo de atividade e classificação de perfil. Cada componente opera em container isolado com configuração independente.
 
-## Decisões Técnicas
+## Arquitetura e Escolhas de Implementação
 
-- **Flask**: Framework web leve para ambos os microsserviços
-- **Comunicação HTTP REST**: Padrão simples e desacoplado entre serviços
-- **Isolamento por Container**: Cada microsserviço possui seu próprio Dockerfile
-- **Nomes de Serviço como DNS**: Docker resolve automaticamente os nomes dos serviços na rede
-- **Dados em Memória**: Users Service usa dados estáticos em memória (simplificado para demonstração)
+### Tecnologia Base
+Flask escolhido como framework pela sua simplicidade e adequação para construção de APIs leves.
 
-## Componentes
+### Protocolo de Comunicação
+REST sobre HTTP estabelece interface desacoplada entre serviços, permitindo evolução independente.
 
-### Microsserviço A - Users Service
+### Containerização
+Cada serviço possui Dockerfile próprio, garantindo isolamento completo de dependências e ambiente.
 
-**Responsabilidade**: Gerenciar e fornecer dados de usuários.
+### Resolução de Nomes
+Docker provê DNS interno permitindo que serviços se localizem por nome sem necessidade de IPs fixos.
 
-**Endpoints**:
-- `GET /`: Informações do serviço
-- `GET /users`: Retorna lista completa de usuários (JSON)
-- `GET /users/<id>`: Retorna usuário específico por ID
-- `GET /health`: Health check do serviço
+### Armazenamento de Dados
+Dados mantidos em memória para simplificar demonstração do padrão arquitetural.
 
-**Dados retornados**:
+## Componentes da Arquitetura
+
+### Serviço de Usuários (Porta 8001)
+
+**Finalidade**: Prover acesso a informações cadastrais de usuários.
+
+**Rotas disponíveis**:
+- `/` - Metadados do serviço
+- `/users` - Listagem completa do cadastro
+- `/users/<id>` - Consulta individual por identificador
+- `/health` - Verificação de disponibilidade
+
+**Formato de resposta**:
 ```json
 {
   "id": 1,
-  "nome": "Ana Silva",
-  "email": "ana.silva@email.com",
-  "criado_em": "2023-01-15T10:00:00"
+  "nome": "Roberto Mendes",
+  "email": "roberto.mendes@empresa.com.br",
+  "criado_em": "2023-02-10T08:30:00"
 }
 ```
 
-### Microsserviço B - Analytics Service
+### Serviço de Análises (Porta 8002)
 
-**Responsabilidade**: Consumir dados do Users Service e adicionar análises.
+**Finalidade**: Processar dados do serviço de usuários agregando métricas calculadas.
 
-**Endpoints**:
-- `GET /`: Informações do serviço
-- `GET /analytics`: Análise de todos os usuários
-- `GET /analytics/<id>`: Análise de usuário específico
-- `GET /health`: Health check incluindo status do Users Service
+**Rotas disponíveis**:
+- `/` - Metadados do serviço
+- `/analytics` - Relatório completo com métricas
+- `/analytics/<id>` - Análise individual
+- `/health` - Status incluindo conectividade com Users Service
 
-**Informações combinadas**:
-- Cálculo de dias ativos desde a criação
-- Classificação do status (Novo, Ativo, Experiente, Veterano)
-- Mensagens formatadas como: "Usuário X ativo desde Y (Z dias ativo)"
+**Métricas geradas**:
+- Tempo de atividade (dias desde cadastro)
+- Categoria de perfil (Novo/Ativo/Experiente/Veterano)
+- Descrição textual do status
 
-## Estrutura de Arquivos
+## Organização do Projeto
 
 ```
 desafio4/
-├── users-service/
-│   ├── Dockerfile
-│   ├── requirements.txt
-│   └── app.py
-├── analytics-service/
-│   ├── Dockerfile
-│   ├── requirements.txt
-│   └── app.py
-├── docker-compose.yml
-└── README.md
+├── users-service/          # Serviço de cadastro
+│   ├── app.py              # Lógica da API
+│   ├── requirements.txt    # Dependências
+│   └── Dockerfile          # Imagem Docker
+├── analytics-service/      # Serviço de métricas
+│   ├── app.py              # Lógica de análise
+│   ├── requirements.txt    # Dependências
+│   └── Dockerfile          # Imagem Docker
+├── docker-compose.yml      # Orquestração
+└── README.md               # Documentação
 ```
 
-## Fluxos de Comunicação
+## Padrões de Interação
 
-### Fluxo 1: Listar Análise de Usuários
+### Consulta com Processamento
 ```
-Cliente → Analytics Service → Users Service → Analytics Service → Cliente
-```
-
-### Fluxo 2: Análise de Usuário Específico
-```
-Cliente → Analytics Service → Users Service → Analytics Service → Cliente
+Requisição → Analytics → Users (busca dados) → Analytics (processa) → Resposta
 ```
 
-## Instruções de Execução
+### Fluxo de Dados
+1. Cliente solicita análise ao Analytics Service
+2. Analytics requisita dados brutos ao Users Service
+3. Users retorna informações cadastrais
+4. Analytics calcula métricas e classifica perfil
+5. Resposta enriquecida retorna ao cliente
 
-### Pré-requisitos
-- Docker instalado
-- Docker Compose instalado
+## Como Executar
 
-### Passo a Passo
+### 1. Inicializar Serviços
 
-1. **Navegue até a pasta do desafio:**
-   ```bash
-   cd desafio4
-   ```
+```bash
+cd desafio4
+docker-compose up --build
+```
 
-2. **Execute os microsserviços:**
-   ```bash
-   docker-compose up --build
-   ```
+### 2. Aguardar Prontidão
 
-3. **Aguardar inicialização:**
-   - Users Service inicia na porta 8001
-   - Analytics Service inicia na porta 8002
-   - Analytics Service aguarda Users Service estar disponível
+Ambos os serviços iniciam:
+- Users Service: porta 8001
+- Analytics Service: porta 8002
 
-4. **Testar o Users Service diretamente:**
+Analytics aguarda Users estar respondendo antes de processar requisições.
 
-   **Listar todos os usuários:**
-   ```bash
-   curl http://localhost:8001/users
-   ```
+### 3. Testar Funcionalidades
 
-   **Buscar usuário específico:**
-   ```bash
-   curl http://localhost:8001/users/1
-   ```
+**Acessar serviço de cadastro:**
+```bash
+curl http://localhost:8001/users
+curl http://localhost:8001/users/1
+```
 
-   **Health check:**
-   ```bash
-   curl http://localhost:8001/health
-   ```
+**Obter análises processadas:**
+```bash
+curl http://localhost:8002/analytics
+curl http://localhost:8002/analytics/1
+```
 
-5. **Testar o Analytics Service:**
+**Verificar saúde dos serviços:**
+```bash
+curl http://localhost:8001/health
+curl http://localhost:8002/health
+```
 
-   **Análise de todos os usuários:**
-   ```bash
-   curl http://localhost:8002/analytics
-   ```
+### 4. Encerrar
 
-   **Análise de usuário específico:**
-   ```bash
-   curl http://localhost:8002/analytics/1
-   ```
-
-   **Health check:**
-   ```bash
-   curl http://localhost:8002/health
-   ```
-
-6. **Ver logs de ambos os serviços:**
-   ```bash
-   docker-compose logs -f
-   ```
-
-7. **Parar os serviços:**
-   ```bash
-   docker-compose down
-   ```
+```bash
+docker-compose down
+```
 
 ## Exemplos de Respostas
 

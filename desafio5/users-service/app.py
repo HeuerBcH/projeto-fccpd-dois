@@ -6,29 +6,29 @@ app = Flask(__name__)
 USUARIOS = [
     {
         "id": 1,
-        "nome": "Ana Silva",
-        "email": "ana.silva@email.com",
-        "telefone": "+55 11 98765-4321",
-        "endereco": "Rua das Flores, 123 - São Paulo, SP"
+        "nome": "Lucas Martins",
+        "email": "lucas.martins@loja.com.br",
+        "telefone": "+55 11 91234-5678",
+        "endereco": "Av. Paulista, 1500 - São Paulo, SP"
     },
     {
         "id": 2,
-        "nome": "Bruno Costa",
-        "email": "bruno.costa@email.com",
-        "telefone": "+55 21 97654-3210",
-        "endereco": "Av. Atlântica, 456 - Rio de Janeiro, RJ"
+        "nome": "Juliana Pereira",
+        "email": "juliana.pereira@loja.com.br",
+        "telefone": "+55 21 98765-4321",
+        "endereco": "Rua Copacabana, 250 - Rio de Janeiro, RJ"
     },
     {
         "id": 3,
-        "nome": "Carla Santos",
-        "email": "carla.santos@email.com",
-        "telefone": "+55 85 96543-2109",
-        "endereco": "Rua Iracema, 789 - Fortaleza, CE"
+        "nome": "Rafael Cardoso",
+        "email": "rafael.cardoso@loja.com.br",
+        "telefone": "+55 31 99876-5432",
+        "endereco": "Av. Afonso Pena, 800 - Belo Horizonte, MG"
     }
 ]
 
 @app.route('/')
-def home():
+def inicio():
     return jsonify({
         'service': 'Users Service',
         'version': '1.0.0',
@@ -59,7 +59,7 @@ def buscar_usuario(user_id):
         }), 404
 
 @app.route('/health', methods=['GET'])
-def health():
+def verificar_saude():
     return jsonify({
         'status': 'healthy',
         'service': 'users-service',

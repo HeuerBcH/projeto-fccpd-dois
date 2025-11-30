@@ -7,38 +7,38 @@ app = Flask(__name__)
 USUARIOS = [
     {
         "id": 1,
-        "nome": "Ana Silva",
-        "email": "ana.silva@email.com",
-        "criado_em": "2023-01-15T10:00:00"
+        "nome": "Roberto Mendes",
+        "email": "roberto.mendes@empresa.com.br",
+        "criado_em": "2023-02-10T08:30:00"
     },
     {
         "id": 2,
-        "nome": "Bruno Costa",
-        "email": "bruno.costa@email.com",
-        "criado_em": "2023-03-22T14:30:00"
+        "nome": "Fernanda Lima",
+        "email": "fernanda.lima@empresa.com.br",
+        "criado_em": "2023-04-18T11:45:00"
     },
     {
         "id": 3,
-        "nome": "Carla Santos",
-        "email": "carla.santos@email.com",
-        "criado_em": "2023-06-10T09:15:00"
+        "nome": "Marcelo Souza",
+        "email": "marcelo.souza@empresa.com.br",
+        "criado_em": "2023-07-05T14:20:00"
     },
     {
         "id": 4,
-        "nome": "Diego Oliveira",
-        "email": "diego.oliveira@email.com",
-        "criado_em": "2023-08-05T16:45:00"
+        "nome": "Patricia Alves",
+        "email": "patricia.alves@empresa.com.br",
+        "criado_em": "2023-09-12T09:00:00"
     },
     {
         "id": 5,
-        "nome": "Elena Ferreira",
-        "email": "elena.ferreira@email.com",
-        "criado_em": "2023-11-20T11:20:00"
+        "nome": "Gustavo Rocha",
+        "email": "gustavo.rocha@empresa.com.br",
+        "criado_em": "2023-12-01T16:30:00"
     }
 ]
 
 @app.route('/')
-def home():
+def inicio():
     return jsonify({
         'service': 'Users Service',
         'version': '1.0.0',
@@ -74,7 +74,7 @@ def buscar_usuario(user_id):
         }), 404
 
 @app.route('/health', methods=['GET'])
-def health():
+def verificar_saude():
     return jsonify({
         'status': 'healthy',
         'service': 'users-service',

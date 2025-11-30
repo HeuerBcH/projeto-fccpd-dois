@@ -5,16 +5,17 @@ import os
 app = Flask(__name__)
 
 @app.route('/')
-def hello():
+def ola():
     timestamp = datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')
     return jsonify({
-        'message': 'Olá! Servidor Flask rodando na rede Docker',
-        'timestamp': timestamp,
-        'hostname': os.environ.get('HOSTNAME', 'unknown')
+        'mensagem': 'Servidor HTTP ativo e respondendo requisições',
+        'horario_resposta': timestamp,
+        'identificador_container': os.environ.get('HOSTNAME', 'desconhecido'),
+        'status_conexao': 'estabelecida'
     })
 
 @app.route('/health')
-def health():
+def verificar_saude():
     return jsonify({'status': 'healthy'})
 
 if __name__ == '__main__':

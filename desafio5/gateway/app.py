@@ -23,7 +23,7 @@ def fazer_requisicao(url, timeout=5):
         return None, str(e)
 
 @app.route('/')
-def home():
+def inicio():
     return jsonify({
         'service': 'API Gateway',
         'version': '1.0.0',
@@ -153,7 +153,7 @@ def pedidos_do_usuario(user_id):
     })
 
 @app.route('/health', methods=['GET'])
-def health():
+def verificar_saude():
     status = {
         'gateway': 'ok',
         'users_service': 'unknown',

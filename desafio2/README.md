@@ -1,214 +1,145 @@
 # Desafio 2 - Volumes e Persistência
 
-## Descrição
+## Descrição da Solução
 
-Este desafio demonstra a persistência de dados usando volumes Docker. Um container PostgreSQL armazena dados em um volume nomeado, garantindo que as informações permaneçam intactas mesmo após a remoção e recriação do container. Um segundo container lê e exibe esses dados persistidos.
+Implementação de persistência de dados usando volumes Docker. Um container PostgreSQL armazena informações em volume nomeado, mantendo os dados intactos mesmo após remoção e recriação do container. Um container leitor demonstra a persistência acessando os dados armazenados.
 
-## Decisões Técnicas
+## Arquitetura e Decisões Técnicas
 
-- **PostgreSQL 15**: Escolhido por ser um banco de dados robusto e amplamente usado
-- **Volume Nomeado**: Permite persistência de dados independente do ciclo de vida do container
-- **Healthcheck**: Garante que o leitor só execute quando o banco estiver pronto
-- **Script de Inicialização**: `init.sql` é executado automaticamente na primeira inicialização
+### Volume Nomeado
+Utilização de volume Docker (`desafio2-db-data`) que persiste independentemente do ciclo de vida dos containers, garantindo durabilidade dos dados.
 
-## Componentes
+### Healthcheck e Dependências
+Healthcheck no PostgreSQL garante que o container leitor só inicie quando o banco estiver pronto para aceitar conexões.
 
-### Banco de Dados (PostgreSQL)
-- Banco: `desafio2db`
-- Usuário: `root`
-- Senha: `root`
-- Tabelas:
-  - `usuarios`: Armazena informações de usuários
-  - `log_operacoes`: Registra operações realizadas
-- Dados iniciais inseridos via `init.sql`
+### Inicialização Automática
+Script `init.sql` executado automaticamente na primeira inicialização, criando tabelas e inserindo dados de exemplo.
 
-### Container Leitor (reader.py)
-- Script Python que conecta ao banco
-- Lê e exibe dados dos usuários
-- Mostra últimos logs de operações
-- Aguarda o banco estar pronto antes de executar
+## Funcionamento
 
-## Estrutura de Arquivos
+### Container PostgreSQL
+- **Banco de dados**: desafio2db
+- **Tabelas**: usuarios e log_operacoes
+- **Volume**: Dados armazenados em `desafio2-db-data`
+- **Inicialização**: Script SQL cria estrutura e insere dados iniciais
+
+### Container Leitor
+- **Função**: Conecta ao banco e exibe dados persistidos
+- **Retry Logic**: Aguarda banco estar disponível antes de conectar
+- **Demonstração**: Mostra usuários e logs armazenados
+
+## Estrutura do Projeto
 
 ```
 desafio2/
-├── Dockerfile.db      
-├── Dockerfile.reader    
-├── init.sql      
-├── reader.py         
-├── docker-compose.yml     
-└── README.md           
+├── init.sql               # Script de inicialização do banco
+├── reader.py              # Aplicação leitora Python
+├── Dockerfile.db          # Imagem do PostgreSQL
+├── Dockerfile.reader      # Imagem do leitor
+├── docker-compose.yml     # Orquestração dos containers
+└── README.md              # Esta documentação
 ```
 
-## Instruções de Execução
+## Instruções de Execução Passo a Passo
 
-### Pré-requisitos
-- Docker instalado
-- Docker Compose instalado
+### 1. Iniciar os Containers
 
-### Passo a Passo
-
-1. **Navegue até a pasta do desafio:**
-   ```bash
-   cd desafio2
-   ```
-
-2. **Execute os containers:**
-   ```bash
-   docker-compose up --build
-   ```
-
-3. **Observar os logs:**
-   - O banco de dados será inicializado
-   - O leitor conectará e exibirá os dados persistidos
-   - Você verá os usuários e logs cadastrados
-
-4. **Testar persistência - Primeira execução:**
-   ```bash
-   docker-compose up
-   ```
-   Anote alguns dados retornados.
-
-5. **Parar e remover containers (mantendo o volume):**
-   ```bash
-   docker-compose down
-   ```
-   ⚠️ **Importante**: O comando `down` mantém os volumes. Para remover também os volumes, use `docker-compose down -v`.
-
-6. **Verificar que o volume ainda existe:**
-   ```bash
-   docker volume ls
-   ```
-   Você verá `desafio2-db-data` na lista.
-
-7. **Recriar os containers:**
-   ```bash
-   docker-compose up
-   ```
-
-8. **Confirmar persistência:**
-   - Os dados permanecerão intactos!
-   - Os mesmos usuários estarão presentes
-   - Os logs anteriores ainda estarão disponíveis
-
-## Demonstração da Persistência
-
-### Primeira Execução
+```bash
+cd desafio2
+docker-compose up --build
 ```
-LEITURA DE DADOS - 2024-01-15 10:30:00
-Total de usuários: 3
 
-ID: 1
-Nome: João Silva
-Email: joao@email.com
+### 2. Observar Inicialização
+
+Após iniciar, você verá:
+- PostgreSQL criando banco e tabelas
+- Dados iniciais sendo inseridos
+- Leitor conectando e exibindo informações
+
+### 3. Testar Persistência
+
+**Parar containers (mantém volume):**
+```bash
+docker-compose down
+```
+
+**Verificar volume ainda existe:**
+```bash
+docker volume ls | grep desafio2-db-data
+```
+
+**Recriar containers:**
+```bash
+docker-compose up
+```
+
+**Resultado:** Dados permanecem intactos, com mesmos timestamps da primeira execução.
+
+## Demonstração de Logs
+
+### Saída do Leitor
+```
+=== LEITURA DE DADOS ===
+Horário: 2024-01-15 10:30:00
+
+Usuários cadastrados: 4
+
+ID: 1 | Nome: Carlos Eduardo
+Email: carlos.eduardo@sistema.com
 Criado em: 2024-01-15 10:30:00
-...
+
+[...]
+
+Logs de operações:
+- INICIALIZACAO: Sistema iniciado - dados de teste carregados
+- CRIACAO_USUARIOS: Usuarios iniciais cadastrados no banco
 ```
 
-### Após Remover e Recriar Container
+### Após Recriar Container
 ```
-LEITURA DE DADOS - 2024-01-15 11:00:00
-Total de usuários: 3
+=== LEITURA DE DADOS ===
+Horário: 2024-01-15 11:15:00  ← Novo horário de leitura
 
-ID: 1
-Nome: João Silva
-Email: joao@email.com
-Criado em: 2024-01-15 10:30:00  ← Mesmo timestamp!
-...
-```
+Usuários cadastrados: 4
 
-## Comandos Úteis
-
-### Inserir dados via terminal
-```bash
-docker exec -it desafio2-db psql -U root -d desafio2db
-```
-
-No prompt do PostgreSQL:
-```sql
-INSERT INTO usuarios (nome, email) VALUES ('Novo Usuário', 'novo@email.com');
-SELECT * FROM usuarios;
-\q
-```
-
-### Verificar o volume
-```bash
-# Listar volumes
-docker volume ls
-
-# Inspecionar volume específico
-docker volume inspect desafio2-db-data
-
-# Ver onde o volume está armazenado (Linux/Mac)
-docker volume inspect desafio2-db-data | grep Mountpoint
-```
-
-### Conectar diretamente ao banco
-```bash
-docker exec -it desafio2-db psql -U root -d desafio2db
-```
-
-### Ver logs do banco
-```bash
-docker logs desafio2-db
-```
-
-## Teste Completo de Persistência
-
-Execute este script para demonstrar a persistência:
-
-```bash
-# 1. Subir containers
-docker-compose up -d
-
-# 2. Inserir um novo registro
-docker exec desafio2-db psql -U root -d desafio2db -c "INSERT INTO usuarios (nome, email) VALUES ('Teste Persistencia', 'teste@email.com');"
-
-# 3. Verificar dados
-docker exec desafio2-db psql -U root -d desafio2db -c "SELECT * FROM usuarios;"
-
-# 4. Parar e remover containers (SEM remover volume)
-docker-compose down
-
-# 5. Recriar containers
-docker-compose up -d
-
-# 6. Verificar que os dados persistiram
-docker exec desafio2-db psql -U root -d desafio2db -c "SELECT * FROM usuarios;"
-```
-
-O registro "Teste Persistencia" deve aparecer mesmo após a recriação!
-
-## Limpeza
-
-### Remover apenas containers (mantém dados)
-```bash
-docker-compose down
-```
-
-### Remover containers E volumes (remove dados)
-```bash
-docker-compose down -v
-docker volume rm desafio2-db-data
+ID: 1 | Nome: Carlos Eduardo
+Email: carlos.eduardo@sistema.com
+Criado em: 2024-01-15 10:30:00  ← Timestamp original mantido!
 ```
 
 ## Explicação Técnica
 
-### Volumes Docker
+### Como Funciona a Persistência
 
-Volumes são o mecanismo preferido do Docker para persistir dados gerados por containers. Eles têm várias vantagens:
+1. **Criação do Volume**: Docker cria volume `desafio2-db-data` na primeira execução
+2. **Montagem**: PostgreSQL armazena dados em `/var/lib/postgresql/data`, montado no volume
+3. **Remoção do Container**: Volume permanece intacto mesmo após `docker-compose down`
+4. **Recriação**: Ao recriar containers, mesmo volume é montado novamente
+5. **Continuidade**: PostgreSQL encontra dados existentes e continua de onde parou
 
-1. **Independente do ciclo de vida do container**: O volume existe mesmo após o container ser removido
-2. **Backup e migração fáceis**: Volumes podem ser copiados e movidos
-3. **Performance**: Volumes têm melhor performance que bind mounts para dados de banco
-4. **Isolamento**: Dados ficam isolados do sistema de arquivos do host
+### Vantagens dos Volumes Docker
 
-### Como funciona neste desafio
+- **Independência**: Volume existe independente do container
+- **Performance**: Melhor desempenho que bind mounts
+- **Portabilidade**: Fácil backup e migração
+- **Isolamento**: Dados separados do sistema host
 
-1. O volume `desafio2-db-data` é criado na primeira execução
-2. O PostgreSQL armazena todos os dados em `/var/lib/postgresql/data`
-3. Este diretório está montado no volume nomeado
-4. Quando o container é removido, o volume permanece intacto
-5. Na recriação, o mesmo volume é montado novamente
-6. O PostgreSQL encontra os dados existentes e continua normalmente
+## Testes de Validação
+
+### Teste 1: Inserir Dados Manualmente
+```bash
+docker exec desafio2-db psql -U root -d desafio2db -c "INSERT INTO usuarios (nome, email) VALUES ('Teste Manual', 'teste@sistema.com');"
+```
+
+### Teste 2: Verificar Persistência
+```bash
+docker-compose down
+docker-compose up -d
+docker exec desafio2-db psql -U root -d desafio2db -c "SELECT * FROM usuarios;"
+```
+
+### Teste 3: Inspecionar Volume
+```bash
+docker volume inspect desafio2-db-data
+```
 

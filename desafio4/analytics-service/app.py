@@ -37,7 +37,7 @@ def buscar_usuarios():
         return None
 
 @app.route('/')
-def home():
+def inicio():
     return jsonify({
         'service': 'Analytics Service',
         'version': '1.0.0',
@@ -130,7 +130,7 @@ def analisar_usuario(user_id):
         }), 503
 
 @app.route('/health', methods=['GET'])
-def health():
+def verificar_saude():
     users_health = 'unknown'
     
     try:

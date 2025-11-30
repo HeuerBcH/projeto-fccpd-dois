@@ -1,162 +1,147 @@
 # Desafio 1 - Containers em Rede
 
-## Descrição
+## Descrição da Solução
 
-Este desafio demonstra a comunicação entre dois containers Docker através de uma rede customizada. Um container executa um servidor web Flask na porta 8080, enquanto outro container realiza requisições HTTP periódicas para o servidor usando curl.
+Implementação de comunicação entre containers usando rede Docker customizada. O sistema possui um servidor web Flask respondendo requisições HTTP e um cliente que realiza chamadas periódicas ao servidor, demonstrando a resolução de nomes DNS interna do Docker.
 
-## Decisões Técnicas
+## Arquitetura e Decisões Técnicas
 
-- **Flask**: Escolhido por ser leve e fácil de configurar para demonstrar comunicação HTTP
-- **Alpine Linux**: Usado no cliente por ser uma imagem minimalista com curl
-- **Rede Bridge**: Tipo de rede customizada que permite comunicação entre containers pelo nome do serviço
-- **Intervalo de 5 segundos**: Configurável via variável de ambiente para facilitar testes
+### Escolha do Flask
+Utilizei Flask como servidor web pela sua simplicidade e leveza, ideal para demonstrar comunicação HTTP entre containers sem complexidade desnecessária.
 
-## Componentes
+### Rede Bridge Customizada
+Criei uma rede bridge nomeada `desafio1-network` que permite que os containers se comuniquem usando nomes de serviço como hostnames, eliminando a necessidade de IPs fixos.
 
-### Servidor (server.py)
-- Framework Flask
-- Endpoints:
-  - `GET /`: Retorna mensagem JSON com timestamp e hostname
-  - `GET /health`: Endpoint de health check
-- Expõe na porta 8080
+### Intervalo Configurável
+O cliente realiza requisições a cada 5 segundos (configurável via variável INTERVAL), permitindo observar a comunicação contínua nos logs.
 
-### Cliente (client.sh)
-- Script bash que faz requisições HTTP periódicas
-- Usa curl para comunicação
-- Mostra logs formatados com timestamp
-- Configurável via variáveis de ambiente
+## Funcionamento
 
-## Estrutura de Arquivos
+### Container Servidor
+- **Tecnologia**: Flask (Python)
+- **Porta**: 8080
+- **Função**: Responde requisições HTTP com dados JSON incluindo timestamp e identificação do container
+- **Endpoints**: 
+  - `/` - Retorna informações do servidor
+  - `/health` - Verificação de saúde
+
+### Container Cliente  
+- **Tecnologia**: Shell script com curl
+- **Função**: Executa requisições HTTP periódicas ao servidor
+- **Intervalo**: 5 segundos (personalizável)
+- **Logs**: Exibe timestamp, status HTTP e resposta do servidor
+
+### Rede Docker
+- **Nome**: desafio1-network
+- **Tipo**: Bridge
+- **Função**: Permite comunicação entre containers usando resolução DNS interna
+
+## Estrutura do Projeto
 
 ```
 desafio1/
-├── Dockerfile.server   
-├── Dockerfile.client   
-├── server.py      
-├── client.sh          
-├── docker-compose.yml  
-└── README.md            
+├── server.py              # Aplicação Flask do servidor
+├── client.sh              # Script do cliente HTTP
+├── Dockerfile.server      # Imagem do servidor
+├── Dockerfile.client      # Imagem do cliente
+├── docker-compose.yml     # Orquestração dos containers
+└── README.md              # Esta documentação
 ```
 
-## Instruções de Execução
+## Instruções de Execução Passo a Passo
 
-### Pré-requisitos
-- Docker instalado
-- Docker Compose instalado (recomendado) ou comandos Docker individuais
-
-### Método 1: Usando Docker Compose (Recomendado)
-
-1. **Navegue até a pasta do desafio:**
-   ```bash
-   cd desafio1
-   ```
-
-2. **Execute os containers usando Docker Compose:**
-   ```bash
-   docker-compose up --build
-   ```
-
-### Método 2: Usando comandos Docker individuais
-
-Se preferir não usar Docker Compose, siga estes passos:
-
-1. **Criar a rede Docker customizada:**
-   ```bash
-   docker network create desafio1-network
-   ```
-
-2. **Construir e executar o servidor:**
-   ```bash
-   docker build -f Dockerfile.server -t desafio1-server .
-   docker run -d --name desafio1-server --network desafio1-network -p 8080:8080 desafio1-server
-   ```
-
-3. **Construir e executar o cliente:**
-   ```bash
-   docker build -f Dockerfile.client -t desafio1-client .
-   docker run -d --name desafio1-client --network desafio1-network -e SERVER_HOST=desafio1-server -e SERVER_PORT=8080 desafio1-client
-   ```
-
-4. **Ver logs:**
-   ```bash
-   docker logs -f desafio1-client
-   ```
-
-5. **Limpar:**
-   ```bash
-   docker stop desafio1-server desafio1-client
-   docker rm desafio1-server desafio1-client
-   docker network rm desafio1-network
-   ```
-
-### Passo a Passo (Continuando após iniciar os containers)
-
-3. **Observar os logs:**
-   - Você verá os logs do servidor Flask iniciando
-   - Em seguida, o cliente começará a fazer requisições a cada 5 segundos
-   - Cada requisição mostrará a resposta JSON do servidor
-
-4. **Testar manualmente (em outro terminal):**
-   ```bash
-   curl http://localhost:8080
-   ```
-
-5. **Verificar a rede Docker:**
-   ```bash
-   docker network inspect desafio1-network
-   ```
-
-6. **Verificar containers em execução:**
-   ```bash
-   docker ps
-   ```
-
-7. **Parar os containers:**
-   ```bash
-   docker-compose down
-   ```
-
-## Demonstração da Comunicação
-
-### Logs do Servidor
-```
- * Running on all addresses (0.0.0.0)
- * Running on http://127.0.0.1:8080
- * Running on http://172.18.0.2:8080
-```
-
-### Logs do Cliente
-```
-[2024-01-15 10:30:00] Fazendo requisição...
-✓ Resposta recebida:
-{
-    "message": "Olá! Servidor Flask rodando na rede Docker",
-    "timestamp": "2024-01-15 10:30:00",
-    "hostname": "server"
-}
----
-```
-
-## Explicação da Rede Docker
-
-A rede `desafio1-network` é criada automaticamente pelo Docker Compose e permite que os containers se comuniquem usando o nome do serviço como hostname. Isso significa que o cliente pode acessar o servidor usando `http://server:8080` em vez de usar o IP interno.
-
-### Verificar Comunicação entre Containers
+### 1. Iniciar os Containers
 
 ```bash
-# Executar comando no container cliente
-docker exec desafio1-client ping -c 3 server
-
-# Verificar resolução DNS
-docker exec desafio1-client nslookup server
+cd desafio1
+docker-compose up --build
 ```
 
-## Limpeza
+### 2. Observar a Comunicação
 
-Para remover tudo criado por este desafio:
+Após iniciar, você verá nos logs:
+- Servidor Flask iniciando na porta 8080
+- Cliente conectando e fazendo requisições periódicas
+- Respostas JSON com timestamp e hostname
+
+### 3. Testar Manualmente
+
+Em outro terminal, teste o servidor diretamente:
+
+```bash
+curl http://localhost:8080
+```
+
+Resposta esperada:
+```json
+{
+  "message": "Olá! Servidor Flask rodando na rede Docker",
+  "timestamp": "2024-01-15 10:30:00",
+  "hostname": "server"
+}
+```
+
+### 4. Verificar a Rede
+
+Inspecionar a rede customizada criada:
+
+```bash
+docker network inspect desafio1-network
+```
+
+### 5. Parar os Containers
 
 ```bash
 docker-compose down
-docker network rm desafio1-network 
 ```
 
+## Demonstração de Logs
+
+### Saída do Cliente
+```
+=== Cliente iniciado ===
+Fazendo requisições para http://server:8080
+Intervalo: 5 segundos
+
+[2024-01-15 10:30:00] Fazendo requisição...
+✓ Resposta recebida (HTTP 200):
+{"message":"Olá! Servidor Flask rodando na rede Docker","timestamp":"2024-01-15 10:30:00","hostname":"server"}
+---
+[2024-01-15 10:30:05] Fazendo requisição...
+✓ Resposta recebida (HTTP 200):
+...
+```
+
+## Explicação Técnica
+
+### Como Funciona a Comunicação
+
+1. **Criação da Rede**: Docker Compose cria automaticamente a rede bridge `desafio1-network`
+2. **Resolução DNS**: Docker fornece DNS interno que resolve `server` para o IP do container servidor
+3. **Requisição HTTP**: Cliente usa `curl` para fazer GET em `http://server:8080`
+4. **Resposta**: Servidor Flask processa e retorna JSON com informações
+5. **Loop**: Cliente aguarda 5 segundos e repete o processo
+
+### Vantagens da Rede Customizada
+
+- Isolamento: Containers só se comunicam dentro da rede definida
+- DNS automático: Não precisa saber IPs dos containers
+- Flexibilidade: Fácil adicionar mais containers à mesma rede
+- Segurança: Rede isolada da rede padrão do Docker
+
+## Testes de Validação
+
+### Teste 1: Verificar Conectividade
+```bash
+docker exec desafio1-client ping -c 3 server
+```
+
+### Teste 2: Verificar DNS
+```bash
+docker exec desafio1-client nslookup server
+```
+
+### Teste 3: Requisição Manual
+```bash
+docker exec desafio1-client curl -s http://server:8080
+```
